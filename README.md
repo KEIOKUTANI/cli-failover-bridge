@@ -1,21 +1,69 @@
 # cli-failover-bridge
 
-Zero-dependency Node.js loopback HTTP bridge that orchestrates **official headless coding CLIs** (`claude`, `codex`, `opencode`) on your personal dev machine over **Tailscale**, with **3-tier automatic failover** and **unified token/cost telemetry**.
+**Connect any cloud AI agent (Gemini, Meta Muse, ChatGPT/GPTs, iPhone Shortcuts, GitHub Actions) to your home Mac mini / Linux coding CLIs over Tailscale or Cloudflare Tunnel — with 3-tier automatic failover and unified token telemetry.**
 
-> **Intended Use & Compliance**: This tool is strictly for **single-user, personal remote development** on hardware you own. It does **not** extract OAuth tokens, spoof client headers, or expose subscription models as a multi-tenant OpenAI/Anthropic-compatible proxy. It simply invokes the official CLI binaries (`claude -p`, `codex exec`, `opencode run`) in headless JSON mode over a private Tailnet.
+Zero npm dependencies (pure Node.js >= 18). Built for personal remote AI development without exposing SSH keys or blowing up pay-per-token API bills.
 
-## Why?
+```mermaid
+flowchart LR
+    subgraph Clients["1. Source / Orchestrator (Anywhere)"]
+        C1["Cloud AI with VM / HTTP<br/>(Gemini, Meta Muse, GPTs)"]
+        C2["Mobile & Automation<br/>(iPhone Shortcuts, n8n, Slack)"]
+        C3["CI / Other Machines<br/>(GitHub Actions, Laptop)"]
+    end
 
-1. **Zero SSH blast radius**: Giving cloud AI agents raw SSH keys with wide-open Tailscale ACLs exposes your entire home network and credentials ("the lethal trifecta"). `cli-failover-bridge` binds strictly to `127.0.0.1`, enforces a strict `ALLOWED_ROOT` directory boundary, uses timing-safe Bearer authentication, and strips sensitive environment tokens from child processes.
-2. **3-Tier resilient failover**:
-   - **Tier 1**: `claude` (`sonnet` via official `claude -p --output-format json`)
-   - **Tier 2**: `codex` (`gpt-6-luna` via official `codex exec --json`)
-   - **Tier 3**: `opencode` (`openrouter/deepseek/deepseek-v4.1-flash-1017` via `opencode run --format json`)
-   - If Tier 1 hits a 5-hour window cap or transient outage, the bridge places it on a 5-minute cooldown and transparently completes the job on Tier 2 or Tier 3.
-3. **Zero-cost `/exec` separation**: Routine `git status`, typechecks, and unit tests run via `POST /exec` (`0 tokens / $0.00`), reserving LLM CLI invocations (`POST /run`) for actual code synthesis.
-4. **Unified token telemetry**: Parses heterogeneous JSON streams from all 3 CLIs into a single `usage` schema (`inputTokens`, `outputTokens`, `cacheReadTokens`, `totalTokens`, `costUsd`) and appends a one-line `[CLI]` footer to `stdout` so upstream orchestrators always see which model ran.
+    subgraph Tunnel["2. Tunnel / Relay (No Port Forwarding)"]
+        T1["Tailscale Serve<br/>(Private Tailnet: Muse, Phone, CI)"]
+        T2["Tailscale Funnel / Cloudflare Tunnel<br/>(HTTPS + Bearer Token: Gemini VM, GPTs)"]
+    end
 
-## Quick Start
+    subgraph Local["3. Destination / Home Mac mini or Linux (127.0.0.1:8787)"]
+        E["POST /exec<br/>Sync Shell (0 tokens / $0.00)"]
+        R["POST /run (auto 3-tier failover)"]
+        R --> L1["Tier 1: claude (sonnet)"]
+        L1 -->|limit / error| L2["Tier 2: codex (gpt-6-luna)"]
+        L2 -->|limit / error| L3["Tier 3: opencode (OpenRouter DeepSeek)"]
+    end
+
+    C1 --> T1
+    C1 --> T2
+    C2 --> T1
+    C2 --> T2
+    C3 --> T1
+    T1 --> E
+    T1 --> R
+    T2 --> E
+    T2 --> R
+```
+
+> **Compliance & Intended Use**: Strictly for **single-user, personal remote development** on hardware you own. This bridge does **not** extract OAuth tokens or proxy subscription models as a multi-tenant API. It invokes official local CLI binaries (`claude -p`, `codex exec`, `opencode run`) in headless JSON mode.
+
+## Source -> Tunnel -> Destination Matrix
+
+Pick any combination that matches your orchestrator:
+
+| Layer | Supported Patterns | When to Use |
+| :--- | :--- | :--- |
+| **1. Source (Client)** | **Gemini** (sandbox VM / HTTP), **Meta Muse** (built-in Tailscale), **ChatGPT / Custom GPTs** (Actions), **iPhone Shortcuts**, **GitHub Actions**, **n8n / Slack Bot** | Any cloud AI or device that can send an authenticated HTTP `POST` request. |
+| **2. Tunnel (Relay)** | **Tailscale Serve** (private tailnet only) | Best for **Meta Muse**, your own phone/laptop, or `tailscale/github-action` inside your tailnet. |
+| **2. Tunnel (Relay)** | **Tailscale Funnel** or **Cloudflare Tunnel (`cloudflared`)** | Required when the source runs in an external cloud sandbox (**Gemini**, **Custom GPTs**) outside your tailnet. Always pair with a 48+ char `BRIDGE_TOKEN` (and Cloudflare Access / IP rules if using `cloudflared`). |
+| **3. Destination (Local)** | **`POST /exec`** (0-token shell) + **`POST /run`** (`claude` -> `codex` -> `opencode`) | Offload tests/builds/git to `/exec` (`$0.00`), and run coding tasks with automatic 5-min cooldown failover and unified token telemetry. |
+
+## Why Not Just Give Cloud Agents Raw SSH Access?
+
+Giving a cloud AI agent raw SSH keys with open Tailscale ACLs creates the **"lethal trifecta"** (private credentials + untrusted external inputs + outbound network). On a main dev machine holding production Cloudflare/Stripe/SNS keys, `cli-failover-bridge` enforces a tighter boundary:
+
+1. **Loopback-only bind (`127.0.0.1:8787`)** — zero open LAN/router ports.
+2. **Strict `ALLOWED_ROOT` boundary** — rejects `cwd` escapes outside your workspace.
+3. **Timing-safe Bearer auth + env stripping** — bridge tokens and API overrides are never leaked into child processes.
+4. **Unified `[CLI]` telemetry footer** — normalizes JSON outputs from `claude`, `codex`, and `opencode` into one `usage` object and appends a trailing line to `stdout`:
+   ```text
+   [CLI] runner=claude model=claude-sonnet-5-5 tokens=in:2/out:10/cacheRead:32641/total:32653 cost=0.003368USD
+   ```
+
+## Quick Start (5 Minutes)
+
+### 1. Start the bridge on your Mac mini / Linux box
 
 ```bash
 git clone https://github.com/KEIOKUTANI/cli-failover-bridge.git
@@ -23,42 +71,46 @@ cd cli-failover-bridge
 
 export BRIDGE_TOKEN="$(openssl rand -hex 24)"
 export ALLOWED_ROOT="$HOME/workspace"
+node --check server.mjs
 node server.mjs
 ```
 
-Expose privately to your own devices via Tailscale Serve (never port-forward to the public internet):
+*(macOS `launchd` daemon template is included in `launchd/com.example.cli-failover-bridge.plist`.)*
+
+### 2. Expose via your chosen tunnel
+
+- **Option A: Tailscale Serve (Tailnet-only — for Meta Muse, iPhone, GitHub Actions)**
+  ```bash
+  tailscale serve --bg http://127.0.0.1:8787
+  ```
+- **Option B: Tailscale Funnel (HTTPS endpoint — for Gemini sandbox VM, Custom GPTs)**
+  ```bash
+  tailscale funnel --bg 8787
+  ```
+- **Option C: Cloudflare Tunnel (Custom domain)**
+  ```bash
+  cloudflared tunnel --url http://127.0.0.1:8787
+  ```
+
+### 3. Call from any Cloud AI, VM, or Mobile Shortcut
 
 ```bash
-tailscale serve --bg http://127.0.0.1:8787
+# 0-token shell check (tests, builds, git status)
+curl -X POST https://your-machine.tailnet-xxxx.ts.net/exec   -H "Authorization: Bearer $BRIDGE_TOKEN"   -H "Content-Type: application/json"   -d '{"command": "git status --short && npm test", "cwd": "/Users/yourname/workspace/app"}'
+
+# 3-tier failover coding job (claude -> codex -> opencode)
+curl -X POST https://your-machine.tailnet-xxxx.ts.net/run   -H "Authorization: Bearer $BRIDGE_TOKEN"   -H "Content-Type: application/json"   -d '{"prompt": "Fix the failing unit test and summarize the diff.", "cwd": "/Users/yourname/workspace/app"}'
 ```
 
-## API
-
-### `GET /health`
-Returns active runner configuration (unauthenticated liveness check).
-
-### `POST /run`
-Enqueue an asynchronous coding CLI job.
-```bash
-curl -X POST https://your-machine.tailnet-xxxx.ts.net/run \
-  -H "Authorization: Bearer $BRIDGE_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"prompt": "Run unit tests and summarize any failing assertions.", "cwd": "/Users/yourname/workspace/app"}'
-```
-
-### `GET /status/:jobId`
-Returns `status` (`running` | `done` | `error`), actual `runner`, `model`, `fallbackFrom`, normalized `usage`, and `stdout` (with trailing `[CLI]` telemetry footer).
-
-### `POST /exec`
-Synchronous shell execution inside `EXEC_ROOTS` (`0` LLM tokens) for builds, `node --check`, or test runners. Set `ENABLE_EXEC=false` to disable.
+Poll `GET /status/:jobId` until `status` is `done` or `error`.
 
 ## Recommended Human Stop-Gates
 
-Pair `cli-failover-bridge` with explicit human approval gates before any irreversible action:
-- Production deployments (`wrangler deploy`, `git push`, `--remote` DB migrations)
-- File deletions (`rm`)
-- External publishing or financial mutations
+Pair this bridge with explicit human approval rules in your orchestrator prompt before:
+- External publishing / SNS posts / emails
+- Billing, payments, or accounting writes
+- Deleting existing files (`rm`)
 
 ## License
 
-MIT
+MIT — see [README.ja.md](./README.ja.md) for Japanese documentation.
