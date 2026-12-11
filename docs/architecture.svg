@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="360" rx="16" fill="url(#bg)" stroke="#1e293b" stroke-width="2"/>
+
+  <!-- Header -->
+  <text x="32" y="38" fill="#f8fafc" font-size="18" font-weight="700">cli-failover-bridge: Cloud-to-Local AI CLI Orchestration</text>
+  <text x="32" y="58" fill="#94a3b8" font-size="12">Zero dependencies · No raw SSH keys · 0-token shell lane + 3-tier coding CLI failover</text>
+
+  <!-- Column 1: Sources -->
+  <rect x="28" y="80" width="235" height="252" rx="12" fill="#1e293b" fill-opacity="0.55" stroke="#334155" stroke-width="1.5"/>
+  <text x="44" y="106" fill="#38bdf8" font-size="12" font-weight="700" letter-spacing="0.8">1. SOURCE (ANY CLOUD / DEVICE)</text>
+
+  <rect x="44" y="120" width="203" height="42" rx="8" fill="#0f172a" stroke="#475569"/>
+  <text x="58" y="139" fill="#f1f5f9" font-size="13" font-weight="600">Gemini (Sandbox VM)</text>
+  <text x="58" y="154" fill="#94a3b8" font-size="11">HTTP POST via Python / curl</text>
+
+  <rect x="44" y="170" width="203" height="42" rx="8" fill="#0f172a" stroke="#475569"/>
+  <text x="58" y="189" fill="#f1f5f9" font-size="13" font-weight="600">Meta Muse</text>
+  <text x="58" y="204" fill="#94a3b8" font-size="11">Built-in Tailscale connector</text>
+
+  <rect x="44" y="220" width="203" height="42" rx="8" fill="#0f172a" stroke="#475569"/>
+  <text x="58" y="239" fill="#f1f5f9" font-size="13" font-weight="600">ChatGPT / Custom GPTs</text>
+  <text x="58" y="254" fill="#94a3b8" font-size="11">Import bundled openapi.yaml</text>
+
+  <rect x="44" y="270" width="203" height="42" rx="8" fill="#0f172a" stroke="#475569"/>
+  <text x="58" y="289" fill="#f1f5f9" font-size="13" font-weight="600">iPhone / GitHub Actions / n8n</text>
+  <text x="58" y="304" fill="#94a3b8" font-size="11">Shortcuts, webhooks, CI</text>
+
+  <!-- Column 2: Tunnel -->
+  <rect x="305" y="112" width="220" height="188" rx="12" fill="#1e293b" fill-opacity="0.55" stroke="#334155" stroke-width="1.5"/>
+  <text x="321" y="138" fill="#38bdf8" font-size="12" font-weight="700" letter-spacing="0.8">2. TUNNEL (0 OPEN PORTS)</text>
+
+  <rect x="321" y="154" width="188" height="56" rx="8" fill="#0f172a" stroke="#0284c7"/>
+  <text x="335" y="175" fill="#e0f2fe" font-size="13" font-weight="600">Tailscale Serve</text>
+  <text x="335" y="192" fill="#7dd3fc" font-size="11">Private Tailnet (Muse, Phone, CI)</text>
+
+  <rect x="321" y="224" width="188" height="56" rx="8" fill="#0f172a" stroke="#0284c7"/>
+  <text x="335" y="245" fill="#e0f2fe" font-size="13" font-weight="600">Tailscale Funnel / CF Tunnel</text>
+  <text x="335" y="262" fill="#7dd3fc" font-size="11">HTTPS + Bearer (Gemini, GPTs)</text>
+
+  <!-- Column 3: Local Bridge -->
+  <rect x="568" y="80" width="364" height="252" rx="12" fill="#1e293b" fill-opacity="0.55" stroke="#334155" stroke-width="1.5"/>
+  <text x="584" y="106" fill="#34d399" font-size="12" font-weight="700" letter-spacing="0.8">3. LOCAL MAC MINI / LINUX (127.0.0.1:8787)</text>
+
+  <!-- /exec lane -->
+  <rect x="584" y="120" width="332" height="44" rx="8" fill="#064e3b" fill-opacity="0.45" stroke="#10b981"/>
+  <text x="600" y="139" fill="#ecfdf5" font-size="13" font-weight="700">POST /exec — Sync Shell (0 tokens / $0.00)</text>
+  <text x="600" y="155" fill="#a7f3d0" font-size="11">git status · npm test · node --check · builds</text>
+
+  <!-- /run lane -->
+  <rect x="584" y="176" width="332" height="140" rx="8" fill="#0f172a" stroke="#6366f1"/>
+  <text x="600" y="196" fill="#e0e7ff" font-size="12" font-weight="700">POST /run — Auto 3-Tier Failover + Token Footer</text>
+
+  <rect x="600" y="208" width="94" height="58" rx="6" fill="#1e1b4b" stroke="#818cf8"/>
+  <text x="610" y="227" fill="#eef2ff" font-size="12" font-weight="700">1. Claude</text>
+  <text x="610" y="243" fill="#c7d2fe" font-size="10">sonnet</text>
+  <text x="610" y="257" fill="#818cf8" font-size="9">Pro flat-rate</text>
+
+  <rect x="708" y="208" width="94" height="58" rx="6" fill="#1e1b4b" stroke="#818cf8"/>
+  <text x="718" y="227" fill="#eef2ff" font-size="12" font-weight="700">2. Codex</text>
+  <text x="718" y="243" fill="#c7d2fe" font-size="10">gpt-6-luna</text>
+  <text x="718" y="257" fill="#818cf8" font-size="9">Free / Plus tier</text>
+
+  <rect x="816" y="208" width="86" height="58" rx="6" fill="#1e1b4b" stroke="#818cf8"/>
+  <text x="824" y="227" fill="#eef2ff" font-size="12" font-weight="700">3. OpenCode</text>
+  <text x="824" y="243" fill="#c7d2fe" font-size="10">DeepSeek</text>
+  <text x="824" y="257" fill="#818cf8" font-size="9">~$0.0001 backup</text>
+
+  <line x1="694" y1="237" x2="706" y2="237" stroke="#fbbf24" stroke-width="1.5" marker-end="url(#arrowAmber)"/>
+  <line x1="802" y1="237" x2="814" y2="237" stroke="#fbbf24" stroke-width="1.5" marker-end="url(#arrowAmber)"/>
+
+  <rect x="600" y="276" width="302" height="28" rx="5" fill="#020617" stroke="#334155"/>
+  <text x="610" y="294" fill="#38bdf8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">[CLI] runner=claude model=sonnet tokens=total:32k</text>
+
+  <!-- Main Arrows -->
+  <line x1="263" y1="206" x2="301" y2="206" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="525" y1="206" x2="564" y2="206" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
+</svg>

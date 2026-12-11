@@ -4,6 +4,20 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
+// Zero-dependency .env loader (loads local .env if present without overriding existing env vars)
+try {
+  const envFile = fs.readFileSync(new URL('./.env', import.meta.url), 'utf8');
+  for (const rawLine of envFile.split('\n')) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#')) continue;
+    const eq = line.indexOf('=');
+    if (eq === -1) continue;
+    const key = line.slice(0, eq).trim();
+    const val = line.slice(eq + 1).trim().replace(/^['"]|['"]$/g, '');
+    if (key && process.env[key] === undefined) process.env[key] = val;
+  }
+} catch {}
+
 const PORT = Number(process.env.PORT || 8787);
 const BIND_HOST = process.env.BIND_HOST || '127.0.0.1';
 const HOME = process.env.HOME || process.cwd();

@@ -1,0 +1,92 @@
+openapi: 3.1.0
+info:
+  title: cli-failover-bridge
+  version: 1.0.0
+  description: >-
+    Personal cloud-to-local HTTP bridge for running synchronous 0-token shell checks
+    (/exec) and 3-tier failover coding CLIs (/run: Claude Code -> Codex -> OpenCode)
+    on your own Mac mini or Linux machine.
+servers:
+  - url: https://your-machine.tailnet-xxxx.ts.net
+    description: Replace with your Tailscale Serve / Funnel or Cloudflare Tunnel HTTPS URL
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      operationId: getBridgeHealth
+      summary: Check active runner chain and liveness
+      security: []
+      responses:
+        "200":
+          description: Bridge is online
+  /exec:
+    post:
+      operationId: execLocalShell
+      summary: Execute a synchronous shell command (0 LLM tokens) inside allowed roots
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [command]
+              properties:
+                command:
+                  type: string
+                  description: Shell command (e.g., "git status --short && npm test")
+                cwd:
+                  type: string
+                  description: Absolute working directory inside EXEC_ROOTS
+                timeoutMs:
+                  type: integer
+                  description: Optional timeout in milliseconds (default 60000)
+      responses:
+        "200":
+          description: Command exit code, stdout, and stderr
+  /run:
+    post:
+      operationId: runCodingAgent
+      summary: Enqueue a coding CLI task with 3-tier automatic failover (claude -> codex -> opencode)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [prompt]
+              properties:
+                prompt:
+                  type: string
+                  description: Self-contained task instruction for the local coding CLI
+                cwd:
+                  type: string
+                  description: Absolute working directory inside ALLOWED_ROOT
+                runner:
+                  type: string
+                  enum: [auto, claude, codex, opencode]
+                  description: Omit or set to "auto" for 3-tier failover
+                model:
+                  type: string
+                  description: Optional explicit model override
+      responses:
+        "202":
+          description: Returns jobId to poll via GET /status/{jobId}
+  /status/{jobId}:
+    get:
+      operationId: getJobStatus
+      summary: Poll status, stdout, normalized token usage, and actual runner/model for a job
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Job status and result payload
