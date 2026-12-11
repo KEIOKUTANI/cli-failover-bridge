@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.example.cli-failover-bridge</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/opt/homebrew/bin/node</string>
+    <string>/Users/yourname/cli-failover-bridge/server.mjs</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>HOME</key>
+    <string>/Users/yourname</string>
+    <key>PATH</key>
+    <string>/Users/yourname/.local/bin:/Users/yourname/.npm-global/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+    <key>BRIDGE_TOKEN</key>
+    <string>REPLACE_WITH_OPENSSL_RAND_HEX_24</string>
+    <key>ALLOWED_ROOT</key>
+    <string>/Users/yourname/workspace</string>
+    <key>ALLOW_SKIP_PERMISSIONS</key>
+    <string>false</string>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>StandardOutPath</key>
+  <string>/tmp/cli-failover-bridge.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>/tmp/cli-failover-bridge.err.log</string>
+</dict>
+</plist>

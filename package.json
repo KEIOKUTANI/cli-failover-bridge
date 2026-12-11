@@ -1,0 +1,23 @@
+{
+  "name": "cli-failover-bridge",
+  "version": "1.0.0",
+  "description": "Zero-dependency loopback HTTP bridge for orchestrating official local coding CLIs (Claude Code, Codex, OpenCode) over Tailscale with automatic failover and unified token telemetry.",
+  "type": "module",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs",
+    "check": "node --check server.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "claude-code",
+    "codex",
+    "opencode",
+    "tailscale",
+    "ai-agents",
+    "failover"
+  ],
+  "license": "MIT"
+}
